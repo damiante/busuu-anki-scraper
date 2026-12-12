@@ -1,2 +1,6 @@
 /*.html
 /*.txt
+/*.json
+/*.apkg
+/busuu_media/
+__pycache__/
