@@ -3,6 +3,7 @@
 
 Usage:
     pip install genanki
+    python busuu_dialogues_to_anki.py   # newest busuu_dialogues_*.json in this folder -> busuu_dialogues.apkg
     python busuu_dialogues_to_anki.py busuu_dialogues_ja.json -o busuu_dialogues_ja.apkg
     python busuu_dialogues_to_anki.py busuu_dialogues_ja.json --no-audio   # skip MP3 download
 
@@ -17,6 +18,7 @@ Note GUIDs are derived from the activity ID + line index, so re-importing
 after finishing more lessons adds the new ones and updates the rest.
 """
 import argparse
+import glob
 import html
 import os
 import re
@@ -107,12 +109,15 @@ def tagify(s):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("json_file")
+    ap.add_argument("json_file", nargs="?", help="default: newest busuu_dialogues_*.json here",
+                    default=max(glob.glob("busuu_dialogues_*.json"), key=os.path.getmtime, default=None))
     ap.add_argument("-o", "--out", default="busuu_dialogues.apkg")
     ap.add_argument("--deck", default="Busuu::Japanese::Dialogues")
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--audio-cache", default="busuu_media")
     a = ap.parse_args()
+    if not a.json_file:
+        ap.error("no busuu_dialogues_*.json in this folder; run busuu_export_dialogues.js first")
 
     import json
     with open(a.json_file, encoding="utf-8") as f:
@@ -175,7 +180,7 @@ def main():
     pkg = genanki.Package(deck)
     pkg.media_files = sorted(set(media))
     pkg.write_to_file(a.out)
-    print(f"Wrote {a.out}: {len(dialogues)} dialogues, {n} line notes, "
+    print(f"Wrote {a.out} from {a.json_file}: {len(dialogues)} dialogues, {n} line notes, "
           f"{len(set(media))} audio files", file=sys.stderr)
 
 

@@ -3,6 +3,7 @@
 
 Usage:
     pip install genanki
+    python busuu_grammar_to_anki.py   # newest busuu_grammar_*.json in this folder -> busuu_grammar.apkg
     python busuu_grammar_to_anki.py busuu_grammar_ja.json -o busuu_grammar_ja.apkg
 
 Produces two note types:
@@ -13,8 +14,10 @@ Note GUIDs derive from Busuu's exercise IDs, so re-importing updates notes
 instead of duplicating them (and keeps your review history).
 """
 import argparse
+import glob
 import html
 import json
+import os
 import re
 import sys
 
@@ -210,15 +213,18 @@ def build(data, deck_name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("json_file")
+    ap.add_argument("json_file", nargs="?", help="default: newest busuu_grammar_*.json here",
+                    default=max(glob.glob("busuu_grammar_*.json"), key=os.path.getmtime, default=None))
     ap.add_argument("-o", "--out", default="busuu_grammar.apkg")
     ap.add_argument("--deck", default="Busuu::Japanese::Grammar")
     a = ap.parse_args()
+    if not a.json_file:
+        ap.error("no busuu_grammar_*.json in this folder; run busuu_export_grammar.js first")
     with open(a.json_file, encoding="utf-8") as f:
         data = json.load(f)
     deck, n_g, n_s = build(data, a.deck)
     genanki.Package(deck).write_to_file(a.out)
-    print(f"Wrote {a.out}: {n_g} grammar notes, {n_s} sentence notes", file=sys.stderr)
+    print(f"Wrote {a.out} from {a.json_file}: {n_g} grammar notes, {n_s} sentence notes", file=sys.stderr)
 
 
 if __name__ == "__main__":

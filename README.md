@@ -17,11 +17,21 @@ pip install genanki
 | Grammar (Review → Grammar) | `busuu_export_grammar.js` | `busuu_grammar_ja.json` | `busuu_grammar_to_anki.py` |
 | Lesson dialogues (completed lessons) | `busuu_export_dialogues.js` | `busuu_dialogues_ja.json` | `busuu_dialogues_to_anki.py` |
 
+Put the exported JSON files in this folder, then build every deck at once:
+
 ```bash
-python busuu_vocab_to_anki.py     busuu_vocab_ja.json     -o busuu_vocab_ja.apkg
-python busuu_grammar_to_anki.py   busuu_grammar_ja.json   -o busuu_grammar_ja.apkg
-python busuu_dialogues_to_anki.py busuu_dialogues_ja.json -o busuu_dialogues_ja.apkg
+python busuu_all_to_anki.py
 ```
+
+Or build one:
+
+```bash
+python busuu_vocab_to_anki.py       # -> busuu_vocab.apkg
+python busuu_grammar_to_anki.py     # -> busuu_grammar.apkg
+python busuu_dialogues_to_anki.py   # -> busuu_dialogues.apkg
+```
+
+Each converter finds its input by filename (`busuu_vocab_*.json` and so on) in the current folder. If several match, such as a browser's `busuu_vocab_ja (1).json`, it uses the newest. To choose files yourself, pass a path and `-o`, e.g. `python busuu_vocab_to_anki.py busuu_vocab_ja.json -o my_vocab.apkg`.
 
 Audio and images download from Busuu's CDN into `busuu_media/` (cached between runs) and are bundled into the deck. Use `--no-media` (vocab) or `--no-audio` (dialogues) to skip that.
 

@@ -3,6 +3,7 @@
 
 Usage:
     pip install genanki
+    python busuu_vocab_to_anki.py   # newest busuu_vocab_*.json in this folder -> busuu_vocab.apkg
     python busuu_vocab_to_anki.py busuu_vocab_ja.json -o busuu_vocab_ja.apkg
     python busuu_vocab_to_anki.py busuu_vocab_ja.json --no-media   # skip audio/image download
 
@@ -18,6 +19,7 @@ Busuu word strength, and GUIDs come from Busuu's entity IDs, so re-importing
 updates existing notes (keeping your review history) and adds new words.
 """
 import argparse
+import glob
 import html
 import json
 import os
@@ -117,13 +119,16 @@ def fetch(url: str, cache: str):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("json_file")
+    ap.add_argument("json_file", nargs="?", help="default: newest busuu_vocab_*.json here",
+                    default=max(glob.glob("busuu_vocab_*.json"), key=os.path.getmtime, default=None))
     ap.add_argument("-o", "--out", default="busuu_vocab.apkg")
     ap.add_argument("--deck", default="Busuu::Japanese::Vocabulary")
     ap.add_argument("--no-media", action="store_true", help="don't download audio/images")
     ap.add_argument("--no-images", action="store_true", help="download audio but not images")
     ap.add_argument("--media-cache", default="busuu_media")
     a = ap.parse_args()
+    if not a.json_file:
+        ap.error("no busuu_vocab_*.json in this folder; run busuu_export_vocab.js first")
 
     with open(a.json_file, encoding="utf-8") as f:
         words = json.load(f)
@@ -175,7 +180,7 @@ def main():
     pkg = genanki.Package(deck)
     pkg.media_files = sorted(media)
     pkg.write_to_file(a.out)
-    print(f"Wrote {a.out}: {len(seen)} words "
+    print(f"Wrote {a.out} from {a.json_file}: {len(seen)} words "
           f"({counts['weak']} weak, {counts['medium']} medium, {counts['strong']} strong), "
           f"{len(media)} media files", file=sys.stderr)
 
